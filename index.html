@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FF Mod Menu Simulation</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+     
+
+        }
+
+        #gameCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const config = {
+            antiDetect: true,
+            esp: true,
+            line: true,
+            skeleton: true,
+            aimbot: true,
+            espBox: true,
+            hp: true,
+            fov: true,
+            fovValue: 100
+        };
+
+        const targets = [
+            { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5, w: 45, h: 90 },
+            { x: window.innerWidth * 0.35, y: window.innerHeight * 0.65, w: 45, h: 90 },
+            { x: window.innerWidth * 0.65, y: window.innerHeight * 0.7, w: 45, h: 90 }
+        ];
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const espTopX = canvas.width / 2;
+            const espTopY = 30;
+            const fovRadius = config.fovValue;
+
+            if (config.fov) {
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, fovRadius, 0, Math.PI * 2);
+                ctx.strokeStyle = '#00f0ff';
+                ctx.lineWidth = 2;
+                ctx.shadowColor = '#00f0ff';
+                ctx.shadowBlur = 8;
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+
+            targets.forEach((t) => {
+                const boxLeft = t.x - t.w / 2;
+                const boxTop = t.y - t.h / 2;
+
+                if (config.espBox) {
+                    ctx.strokeStyle = '#00ff66';
+                    ctx.lineWidth = 2;
+                    ctx.shadowColor = '#00ff66';
+                    ctx.shadowBlur = 6;
+                    ctx.strokeRect(boxLeft, boxTop, t.w, t.h);
+                    ctx.shadowBlur = 0;
+                }
+
+                if (config.hp) {
+                    const barWidth = 4;
+                    const barPadding = 5;
+                    const barX = boxLeft - barWidth - barPadding;
+                    const barHeight = t.h;
+
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+                    ctx.fillRect(barX, boxTop, barWidth, barHeight);
+
+                    ctx.strokeStyle = '#000000';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(barX, boxTop, barWidth, barHeight);
+
+                    ctx.fillStyle = '#00ff00';
+                    ctx.shadowColor = '#00ff00';
+                    ctx.shadowBlur = 5;
+                    ctx.fillRect(barX, boxTop, barWidth, barHeight);
+                    ctx.shadowBlur = 0;
+                }
+
+                if (config.esp && config.line) {
+                    ctx.beginPath();
+                    ctx.moveTo(espTopX, espTopY);
+                    ctx.lineTo(t.x, t.y - t.h / 2);
+                    ctx.strokeStyle = '#ff0055';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                }
+
+                if (config.skeleton) {
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1.5;
+                    ctx.shadowColor = '#ffffff';
+                    ctx.shadowBlur = 4;
+
+                    const headRadius = 6;
+                    const headY = t.y - t.h / 2 + 12;
+
+                    ctx.beginPath();
+                    ctx.arc(t.x, headY, headRadius, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    const neckY = headY + headRadius;
+                    const waistY = t.y + 10;
+                    ctx.beginPath();
+                    ctx.moveTo(t.x, neckY);
+                    ctx.lineTo(t.x, waistY);
+                    ctx.stroke();
+
+                    const shoulderY = neckY + 6;
+                    ctx.beginPath();
+                    ctx.moveTo(t.x - t.w / 3, shoulderY + 8);
+                    ctx.lineTo(t.x, shoulderY);
+                    ctx.lineTo(t.x + t.w / 3, shoulderY + 8);
+                    ctx.stroke();
+
+                    const feetY = t.y + t.h / 2 - 4;
+                    ctx.beginPath();
+                    ctx.moveTo(t.x - t.w / 3, feetY);
+                    ctx.lineTo(t.x, waistY);
+                    ctx.lineTo(t.x + t.w / 3, feetY);
+                    ctx.stroke();
+
+                    ctx.shadowBlur = 0;
+                }
+            });
+
+            if (config.esp) {
+                ctx.beginPath();
+                ctx.arc(espTopX, espTopY, 16, 0, Math.PI * 2);
+                ctx.fillStyle = '#ff0055';
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 8px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('forget_players', espTopX, espTopY);
+            }
+
+            requestAnimationFrame(draw);
+        }
+
+        draw();
+    </script>
+</body>
+</html>
+
+
+
+
+
+<p style="display: none;">
+
+
+
+<p style="display: none;">><p><span style="color: #ff0055;">
+
+
+<p style="display: none;">PROXY ATIVADA @ynxiterz</span> </p
+} 
+        }
+dts.freefireth
+on.toastffmessage..</p>
+
+
